@@ -1,0 +1,435 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Loop - Lending</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .form-select {
+            width: 100%;
+            background-color: var(--bg-surface-light);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-sm);
+            font-family: inherit;
+            font-size: 0.95rem;
+            outline: none;
+            transition: var(--transition);
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=US-ASCII,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2224%22%20height%3D%2224%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%2394a3b8%22%20stroke-width%3D%222%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cpolyline%20points%3D%226%209%2012%2015%2018%209%22%3E%3C%2Fpolyline%3E%3C%2Fsvg%3E");
+            background-repeat: no-repeat;
+            background-position: right 1rem center;
+            background-size: 16px;
+        }
+        .form-select:focus {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+        .form-select option {
+            background-color: var(--bg-surface);
+            color: var(--text-main);
+        }
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            filter: invert(1);
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="logo">
+                <i data-lucide="infinity" class="logo-icon text-accent"></i>
+                <span class="logo-text">Loop</span>
+            </div>
+            <nav class="nav-menu">
+                <a href="#" class="nav-item active" data-target="dashboard-view"><i data-lucide="layout-dashboard"></i> Dashboard</a>
+                <a href="#" class="nav-item" data-target="loans-view"><i data-lucide="wallet"></i> My Loans</a>
+                <a href="#" class="nav-item" data-target="transactions-view"><i data-lucide="history"></i> Transactions</a>
+                <a href="#" class="nav-item" data-target="settings-view"><i data-lucide="settings"></i> Settings</a>
+                <a href="#" class="nav-item text-danger mt-4" id="logoutBtn" style="color: var(--danger);"><i data-lucide="log-out"></i> Log Out</a>
+            </nav>
+            <div class="user-profile glass nav-shortcut" data-target="settings-view" style="cursor: pointer; transition: background-color 0.2s;" onmouseover="this.style.backgroundColor='var(--bg-surface-light)'" onmouseout="this.style.backgroundColor=''">
+                <div class="avatar">U</div>
+                <div class="user-info">
+                    <span class="name" id="sidebar-user-name">User</span>
+                    <span class="tier text-accent text-small">Standard Tier</span>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button class="icon-btn glass-btn mobile-only" id="mobileMenuBtn"><i data-lucide="menu"></i></button>
+                    <h1 id="page-title">Overview</h1>
+                </div>
+                <div class="topbar-actions">
+                    <div class="notifications-wrapper" style="position: relative;">
+                        <button class="icon-btn glass-btn bell-btn" id="notificationsBtn">
+                            <i data-lucide="bell"></i>
+                            <span class="notification-dot" style="position: absolute; top: 8px; right: 10px; width: 8px; height: 8px; background-color: var(--danger); border-radius: 50%;"></span>
+                        </button>
+                        <div class="notifications-dropdown glass-heavy hidden" id="notificationsDropdown">
+                            <div class="notifications-header border-bottom">
+                                <h3>Notifications</h3>
+                                <button class="ghost-btn text-small">Mark all read</button>
+                            </div>
+                            <div class="notifications-list">
+                                <div class="notification-item unread">
+                                    <div class="notif-icon success-bg"><i data-lucide="check-circle"></i></div>
+                                    <div class="notif-content">
+                                        <p>Your payment of Rs.87.50 was successful.</p>
+                                        <span class="text-muted text-small">2 hours ago</span>
+                                    </div>
+                                </div>
+                                <div class="notification-item">
+                                    <div class="notif-icon accent-bg"><i data-lucide="info"></i></div>
+                                    <div class="notif-content">
+                                        <p>Your borrowing limit has been increased to Rs.1,000.</p>
+                                        <span class="text-muted text-small">1 day ago</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <button class="primary-btn" id="requestLoanBtn"><i data-lucide="plus"></i> Request Loan</button>
+                </div>
+            </header>
+
+            <!-- Dashboard View -->
+            <section id="dashboard-view" class="view-section active">
+                <div class="dashboard-grid">
+                    <!-- Summary Cards -->
+                    <div class="card balance-card glass">
+                        <div class="card-header">
+                            <h3>Outstanding Balance</h3>
+                            <div class="icon-wrapper accent-bg"><i data-lucide="trending-up"></i></div>
+                        </div>
+                        <div class="card-value" id="dashboard-outstanding-balance">Rs.0.00</div>
+                        <div class="card-footer text-muted" id="dashboard-next-due">No payments due</div>
+                    </div>
+
+                    <div class="card limit-card glass">
+                        <div class="card-header">
+                            <h3>Available Credit</h3>
+                            <div class="icon-wrapper muted-bg"><i data-lucide="credit-card"></i></div>
+                        </div>
+                        <div class="card-value" id="dashboard-available-credit">Rs.0.00</div>
+                        <div class="card-footer">
+                            <div class="progress-bar">
+                                <div class="progress" id="dashboard-progress-bar" style="width: 0%"></div>
+                            </div>
+                            <span class="text-muted text-small" id="dashboard-progress-text">0% used of limit</span>
+                        </div>
+                    </div>
+
+                    <div class="card status-card glass">
+                        <div class="card-header">
+                            <h3>Account Status</h3>
+                            <div class="icon-wrapper success-bg"><i data-lucide="shield-check"></i></div>
+                        </div>
+                        <div class="card-value status-good">Good Standing</div>
+                        <div class="card-footer text-muted">All payments on time</div>
+                    </div>
+
+                    <div class="card trust-card glass">
+                        <div class="card-header">
+                            <h3>Trust Score</h3>
+                            <div class="icon-wrapper accent-bg"><i data-lucide="award"></i></div>
+                        </div>
+                        <div class="card-value" id="dashboard-trust-score">0</div>
+                        <div class="card-footer">
+                            <div class="progress-bar">
+                                <div class="progress" id="dashboard-trust-progress" style="width: 0%; background-color: var(--success);"></div>
+                            </div>
+                            <span class="text-muted text-small" id="dashboard-trust-text">Evaluating...</span>
+                        </div>
+                    </div>
+
+                    <!-- Recent Transactions -->
+                    <div class="transactions-section glass">
+                        <div class="section-header">
+                            <h2>Recent Activity</h2>
+                            <button class="ghost-btn text-small nav-shortcut" data-target="transactions-view">View All</button>
+                        </div>
+                        <div class="transaction-list" id="dashboard-transactions-list">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- My Loans View -->
+            <section id="loans-view" class="view-section hidden">
+                <div class="loans-grid">
+                    <div class="card glass full-width">
+                        <div class="section-header border-bottom">
+                            <h2>Active Loans</h2>
+                        </div>
+                        <div class="loan-cards-container mt-4" id="active-loans-container">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                    
+                    <div class="card glass full-width mt-4">
+                        <div class="section-header border-bottom">
+                            <h2>Closed Loans</h2>
+                        </div>
+                        <div class="loan-cards-container mt-4 opacity-75" id="closed-loans-container">
+                            <!-- Injected by JS -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Transactions View -->
+            <section id="transactions-view" class="view-section hidden">
+                <div class="card glass full-width">
+                    <div class="section-header border-bottom">
+                        <h2>Transaction History</h2>
+                        <div class="filter-group">
+                            <button class="filter-btn active">All</button>
+                            <button class="filter-btn">Loans</button>
+                            <button class="filter-btn">Repayments</button>
+                        </div>
+                    </div>
+                    <div class="table-responsive mt-4">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Reference ID</th>
+                                    <th>Amount</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-table-body">
+                                <!-- Injected by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Settings View -->
+            <section id="settings-view" class="view-section hidden">
+                <div class="settings-grid">
+                    <div class="card glass">
+                        <div class="section-header border-bottom">
+                            <h2>Profile Settings (KYC)</h2>
+                        </div>
+                        <form class="settings-form mt-4">
+                            <div class="form-group">
+                                <label>Full Name</label>
+                                <input type="text" class="form-input" id="profile-name">
+                            </div>
+                            <div class="form-group">
+                                <label>Email Address</label>
+                                <input type="email" class="form-input" id="profile-email">
+                            </div>
+                            <div class="form-group">
+                                <label>Phone Number</label>
+                                <input type="tel" class="form-input" id="profile-phone">
+                            </div>
+                            <div class="form-group">
+                                <label>Date of Birth</label>
+                                <input type="date" class="form-input" id="profile-dob">
+                            </div>
+                            
+                            <h3 class="mt-4 mb-4 border-bottom">Verification Details</h3>
+                            <div class="form-group">
+                                <label>Identity Document</label>
+                                <select class="form-select" id="profile-identity">
+                                    <option value="" disabled selected>Select ID Type</option>
+                                    <option value="Aadhar Card">Aadhar Card</option>
+                                    <option value="PAN Card">PAN Card</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Occupation</label>
+                                <select class="form-select" id="profile-occupation">
+                                    <option value="" disabled selected>Select Occupation</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Salaried">Salaried</option>
+                                    <option value="Student">Student</option>
+                                    <option value="Unemployed">Unemployed</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Annual Income</label>
+                                <select class="form-select" id="profile-income">
+                                    <option value="" disabled selected>Select Income Bracket</option>
+                                    <option value="Below Rs.1 Lakh">Below Rs.1 Lakh</option>
+                                    <option value="Rs.1 Lakh to Rs.2.5 Lakh">Rs.1 Lakh to Rs.2.5 Lakh</option>
+                                    <option value="Rs.2.5 Lakh to Rs.5 Lakh">Rs.2.5 Lakh to Rs.5 Lakh</option>
+                                    <option value="Above Rs.5 Lakh">Above Rs.5 Lakh</option>
+                                </select>
+                            </div>
+
+                            <h3 class="mt-4 mb-4 border-bottom">Bank Details</h3>
+                            <p class="text-muted text-small mb-4">Link your bank account or UPI ID to receive payouts.</p>
+                            <div class="form-group">
+                                <label>Account Number</label>
+                                <input type="password" class="form-input" id="bank-account" placeholder="Enter Account Number">
+                            </div>
+                            <div class="form-group">
+                                <label>IFSC Code</label>
+                                <input type="text" class="form-input" id="bank-ifsc" placeholder="e.g. HDFC0001234">
+                            </div>
+                            <div class="form-group">
+                                <label>UPI ID (Optional)</label>
+                                <input type="text" class="form-input" id="bank-upi" placeholder="username@bank">
+                            </div>
+
+                            <button type="button" class="primary-btn mt-2" id="saveProfileBtn">Save Changes</button>
+                        </form>
+                    </div>
+                    
+                    <div class="card glass">
+                        <div class="section-header border-bottom">
+                            <h2>Preferences</h2>
+                        </div>
+                        <div class="preferences-list mt-4">
+                            <div class="preference-item">
+                                <div>
+                                    <h4>Email Notifications</h4>
+                                    <p class="text-muted text-small">Receive alerts for upcoming payments</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox" checked>
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                            <div class="preference-item">
+                                <div>
+                                    <h4>SMS Alerts</h4>
+                                    <p class="text-muted text-small">Get text messages for loan approvals</p>
+                                </div>
+                                <label class="switch">
+                                    <input type="checkbox">
+                                    <span class="slider round"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Loan Details (EMI) Modal -->
+    <div class="modal-overlay" id="loanDetailsModal">
+        <div class="modal glass-heavy">
+            <div class="modal-header">
+                <h2>Loan Details</h2>
+                <button class="icon-btn glass-btn close-btn" id="closeDetailsModalBtn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="loan-summary glass-light mb-4">
+                    <div class="summary-row">
+                        <span class="text-muted">Principal Amount</span>
+                        <span id="detail-principal">Rs.0.00</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="text-muted">Interest (5%)</span>
+                        <span id="detail-interest">Rs.0.00</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total">
+                        <span>Total Due</span>
+                        <span class="text-accent" id="detail-total">Rs.0.00</span>
+                    </div>
+                </div>
+
+                <h4 class="mb-4 text-muted">Repayment Schedule</h4>
+                
+                <div class="loan-summary glass-light mb-4">
+                    <div class="summary-row">
+                        <span class="text-muted">EMIs Remaining</span>
+                        <span class="text-bold" id="detail-emi-count">3 of 3</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="text-muted">EMI Amount</span>
+                        <span id="detail-emi-amount">Rs.0.00</span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row">
+                        <span class="text-muted">Next Payment Due</span>
+                        <span class="text-accent" id="detail-next-date">---</span>
+                    </div>
+                    <div class="summary-row">
+                        <span class="text-muted">Loan End Date</span>
+                        <span class="text-white" id="detail-end-date">---</span>
+                    </div>
+                </div>
+
+            </div>
+            <div class="modal-footer" style="flex-direction: column;">
+                <button class="primary-btn full-width" id="doneDetailsModalBtn">Done</button>
+                <button class="secondary-btn full-width mt-2" id="payNowBtn">Pay Full Amount</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loan Request Modal -->
+    <div class="modal-overlay" id="loanModal">
+        <div class="modal glass-heavy">
+            <div class="modal-header">
+                <h2>Request a Loan</h2>
+                <button class="icon-btn glass-btn close-btn" id="closeModalBtn"><i data-lucide="x"></i></button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted mb-4">Select or enter the amount you wish to borrow. Your current available limit is <span class="text-white" id="modal-available-limit">Rs.750.00</span>.</p>
+                
+                <div class="amount-presets">
+                    <button class="preset-btn">Rs.50</button>
+                    <button class="preset-btn active">Rs.100</button>
+                    <button class="preset-btn">Rs.250</button>
+                    <button class="preset-btn">Rs.500</button>
+                </div>
+
+                <div class="input-group">
+                    <label for="customAmount">Custom Amount</label>
+                    <div class="currency-input-wrapper">
+                        <span class="currency-symbol">Rs.</span>
+                        <input type="number" id="customAmount" class="currency-input" value="100" min="10" max="750">
+                    </div>
+                </div>
+
+                <div class="loan-summary glass-light">
+                    <div class="summary-row">
+                        <span class="text-muted">Fee (5%)</span>
+                        <span>Rs.<span id="modal-fee">5.00</span></span>
+                    </div>
+                    <div class="summary-divider"></div>
+                    <div class="summary-row total">
+                        <span>Total Repayment</span>
+                        <span class="text-accent">Rs.<span id="modal-total">105.00</span></span>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="secondary-btn" id="cancelModalBtn">Cancel</button>
+                <button class="primary-btn full-width" id="confirmLoanBtn">Confirm Request</button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
+
+
+
